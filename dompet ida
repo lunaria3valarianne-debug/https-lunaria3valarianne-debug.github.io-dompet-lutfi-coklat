@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dompet Lutfi - Coklat Cream</title>
+<style>
+*{box-sizing:border-box} body{font-family:sans-serif;background:#F5E6D3;padding:14px;max-width:520px;margin:auto}
+h1{text-align:center;color:#6B4226;margin:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#FFF8EE;border-radius:18px;padding:12px;box-shadow:0 2px 10px #8B5E3C22;border:1px solid #E8D5B7}
+.card small{color:#A67C52} .card b{font-size:17px;display:block;color:#6B4226}
+.total{background:linear-gradient(135deg,#8B5E3C,#A67C52);color:#fff;text-align:center;border:none}
+.total small{color:#F5E6D3} .total b{font-size:26px;color:#fff}
+.cream-card{background:#FFF3E0} .brown-card{background:#EFD9B8}
+input,select,button{width:100%;padding:11px;margin:6px 0;border-radius:12px;border:1px solid #E8D5B7;background:#FFFDF8}
+button{background:#8B5E3C;color:#fff;border:none;font-weight:bold;font-size:15px;box-shadow:0 4px 10px #8B5E3C44}
+.item{padding:8px 0;border-bottom:1px dashed #E8D5B7;display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:11px;background:#F5E6D3;padding:2px 7px;border-radius:20px;color:#6B4226}
+.bar-row{margin:8px 0} .bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.bar-bg{background:#F5E6D3;border-radius:20px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#D2A679,#8B5E3C);border-radius:20px}
+.bar-fill.max{background:linear-gradient(90deg,#6B4226,#A67C52)}
+.big-box{background:linear-gradient(135deg,#FFF3E0,#F5E6D3);border-radius:14px;padding:12px;text-align:center;margin-bottom:12px;border:1px solid #E8D5B7}
+</style></head><body>
+<h1>🤎☕ Dompet Lutfi</h1>
+<div class="card total"><small>Total Semua Hartamu</small><b id="total">Rp 0</b><small>Cash + Digital + Tabungan + Piutang - Utang</small></div>
+<div class="grid" style="margin-top:10px">
+<div class="card cream-card"><small>💵 Cash di Tangan</small><b id="cash">Rp 0</b></div>
+<div class="card brown-card"><small>📱 Digital / Rekening</small><b id="digital">Rp 0</b></div>
+<div class="card brown-card"><small>💰 Tabungan</small><b id="celengan">Rp 0</b></div>
+<div class="card cream-card"><small>🤝 Piutang</small><b id="piutang">Rp 0</b></div>
+<div class="card" style="grid-column:span 2"><small>😭 Utang</small><b id="utang" style="color:#8B0000">Rp 0</b></div>
+</div>
+<div class="card" style="margin-top:10px"><h3 style="color:#6B4226;margin:0">➕ Tambah Transaksi</h3>
+<select id="jenis" onchange="gantiLabel()">
+<option value="masuk_cash">Masuk - ke Cash</option>
+<option value="masuk_digital">Masuk - ke Digital</option>
+<option value="keluar_cash">Keluar - dari Cash</option>
+<option value="keluar_digital">Keluar - dari Digital</option>
+<option value="tukar_cash_ke_digital">🔄 Tukeran: Kasih Cash, dibayar Digital</option>
+<option value="tukar_digital_ke_cash">🔄 Tukeran: Transfer Digital, dikasih Cash</option>
+<option value="nabung">💰 Nabung ke Tabungan (dari Cash)</option>
+<option value="piutang_baru">🤝 Kasih Pinjam (jadi Piutang)</option>
+<option value="piutang_lunas">✅ Piutang Dibayar</option>
+<option value="utang_baru">😭 Aku Ngutang ke Orang</option>
+<option value="bayar_utang">✅ Aku Bayar Utang</option>
+</select>
+<input id="ket" placeholder="Keterangan">
+<input id="jml" type="number" placeholder="Jumlah">
+<select id="dari" style="display:none"><option value="cash">Ambil dari Cash</option><option value="digital">Ambil dari Digital</option></select>
+<button onclick="tambah()">Simpan ✓</button>
+<p style="font-size:12px;color:#888" id="help">Contoh: Temen mau cash 50k, transfer ke kamu → pilih Tukeran Cash ke Digital</p>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="big-box"><small>🔥 Pengeluaran Paling Gede</small><b id="biggest" style="font-size:18px">Rp 435.000 - Bengkel</b><small id="biggest-detail" style="display:block">Tanggal 9/9/26 • Bayar Cash</small></div>
+<h3 style="color:#6B4226;margin:0">📊 Diagram Pengeluaran per Bulan</h3>
+<p style="font-size:12px;color:#888;margin:4px 0">Yang coklat paling panjang = bulan paling boros</p>
+<div id="diagram"></div>
+<div style="font-size:13px;line-height:1.8;margin-top:8px">
+<b>Juni 2026:</b> Rp 654.300<br>
+<b>Juli 2026:</b> Rp 327.500<br>
+<b>Agustus 2026:</b> Rp 330.000<br>
+<b>September 2026:</b> Rp 1.571.700<br>
+<b>Oktober 2026:</b> Rp 730.000<br>
+<b>November 2026:</b> Rp 1.598.700 👑 PALING BOROS<br>
+<b>Desember 2026:</b> Rp 717.300<br>
+<b>Total Keluar:</b> Rp 5.929.500<br>
+<b>Total Masuk:</b> Rp 11.345.000
+</div>
+</div>
+<div class="card" style="margin-top:10px"><h3 style="color:#6B4226;margin:0">Riwayat</h3><div id="list"></div>
+<button onclick="hapus()" style="background:#D2A679">Hapus Semua</button></div>
+<script>
+let awal=[
+{j:'masuk_cash',k:'Total Uang Masuk Juni 2025 - Des 2026',n:11345000,dari:'cash',t:'25/12/26'},
+{j:'keluar_cash',k:'Total Jajan Juni 2026',n:654300,dari:'cash',t:'30/6/26'},
+{j:'keluar_cash',k:'Total Jajan Juli 2026',n:327500,dari:'cash',t:'31/7/26'},
+{j:'keluar_cash',k:'Total Jajan Agustus 2026',n:330000,dari:'cash',t:'29/8/26'},
+{j:'keluar_cash',k:'Total Jajan September 2026 (termasuk Bengkel 435k)',n:1571700,dari:'cash',t:'30/9/26'},
+{j:'keluar_cash',k:'Total Jajan Oktober 2026',n:730000,dari:'cash',t:'30/10/26'},
+{j:'keluar_cash',k:'Total Jajan November 2026 (termasuk Kacamata 319.5k)',n:1598700,dari:'cash',t:'30/11/26'},
+{j:'keluar_cash',k:'Total Jajan Desember 2026',n:717300,dari:'cash',t:'25/12/26'},
+];
+let data=JSON.parse(localStorage.getItem('dompet_lutfi_coklat')||'null');
+if(!data || data.length==0){ data=awal; localStorage.setItem('dompet_lutfi_coklat',JSON.stringify(data)); }
+function gantiLabel(){
+ let v=document.getElementById('jenis').value;
+ let h={masuk_cash:'Uang masuk ke tangan',masuk_digital:'Uang masuk ke rekening',keluar_cash:'Jajan bayar pake cash',keluar_digital:'Jajan bayar pake transfer / QRIS',tukar_cash_ke_digital:'Kamu kasih cash ke temen, temen transfer ke kamu',tukar_digital_ke_cash:'Kamu transfer ke temen, temen kasih cash ke kamu',nabung:'Pindahin cash ke tabungan',piutang_baru:'Kamu bayarin / pinjemin dulu',piutang_lunas:'Orang yang utang udah bayar ke kamu',utang_baru:'Kamu pinjem dulu ke orang',bayar_utang:'Kamu udah bayar utangmu'}[v];
+ document.getElementById('help').innerText=h;
+ document.getElementById('dari').style.display=(v=='piutang_baru'||v=='utang_baru'||v=='piutang_lunas'||v=='bayar_utang')?'block':'none';
+}
+function tambah(){
+ let j=document.getElementById('jenis').value, k=document.getElementById('ket').value, n=parseInt(document.getElementById('jml').value), dari=document.getElementById('dari').value;
+ if(!k||!n) return alert('Isi keterangan & jumlah dulu ya');
+ data.unshift({j,k,n,dari,t:new Date().toLocaleDateString('id-ID')}); localStorage.setItem('dompet_lutfi_coklat',JSON.stringify(data)); tampil();
+ document.getElementById('ket').value=''; document.getElementById('jml').value='';
+}
+function tampil(){
+ let cash=0,dig=0,cel=0,piu=0,uta=0, html='';
+ let perBulan={};
+ data.forEach(d=>{
+  if(d.j=='masuk_cash') cash+=d.n;
+  if(d.j=='masuk_digital') dig+=d.n;
+  if(d.j=='keluar_cash') cash-=d.n;
+  if(d.j=='keluar_digital') dig-=d.n;
+  if(d.j=='tukar_cash_ke_digital'){cash-=d.n; dig+=d.n;}
+  if(d.j=='tukar_digital_ke_cash'){dig-=d.n; cash+=d.n;}
+  if(d.j=='nabung'){cash-=d.n; cel+=d.n;}
+  if(d.j=='piutang_baru'){ if(d.dari=='cash') cash-=d.n; else dig-=d.n; piu+=d.n; }
+  if(d.j=='piutang_lunas'){ piu-=d.n; if(d.dari=='cash') cash+=d.n; else dig+=d.n; }
+  if(d.j=='utang_baru'){ uta+=d.n; if(d.dari=='cash') cash+=d.n; else dig+=d.n; }
+  if(d.j=='bayar_utang'){ uta-=d.n; if(d.dari=='cash') cash-=d.n; else dig-=d.n; }
+  if(d.j=='keluar_cash' || d.j=='keluar_digital'){
+    let parts=d.t.split('/');
+    let bln=(parts[1]||'')+'/'+(parts[2]||'');
+    perBulan[bln]=(perBulan[bln]||0)+d.n;
+  }
+  html+=`<div class="item"><span><span class="badge">${d.j.replaceAll('_',' ')}</span><br>${d.t} - ${d.k}</span><b>Rp ${d.n.toLocaleString()}</b></div>`;
+ });
+ let f=n=>'Rp '+n.toLocaleString();
+ document.getElementById('cash').innerText=f(cash);
+ document.getElementById('digital').innerText=f(dig);
+ document.getElementById('celengan').innerText=f(cel);
+ document.getElementById('piutang').innerText=f(piu);
+ document.getElementById('utang').innerText=f(uta);
+ document.getElementById('total').innerText=f(cash+dig+cel+piu-uta);
+ document.getElementById('list').innerHTML=html||'Belum ada';
+ let keys=Object.keys(perBulan).reverse();
+ let maxVal=Math.max(...Object.values(perBulan),1);
+ let diagHtml='';
+ keys.forEach(k=>{
+   let val=perBulan[k]; let pct=Math.round(val/maxVal*100);
+   let isMax=val==maxVal;
+   diagHtml+=`<div class="bar-row"><div class="bar-label"><b>Bulan ${k} ${isMax?'👑':''}</b><span>${f(val)}</span></div><div class="bar-bg"><div class="bar-fill ${isMax?'max':''}" style="width:${pct}%"></div></div></div>`;
+ });
+ document.getElementById('diagram').innerHTML=diagHtml;
+}
+function hapus(){if(confirm('Hapus semua riwayat?')){data=[];localStorage.removeItem('dompet_lutfi_coklat');tampil();}}
+gantiLabel(); tampil();
+</script></body></html>
